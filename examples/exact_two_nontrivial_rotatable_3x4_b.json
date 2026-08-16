@@ -1,0 +1,25 @@
+{
+  "rows": 3,
+  "columns": 4,
+  "cells": [
+    [
+      {"piece": "p3", "rotation": 270},
+      {"piece": "p1", "rotation": 0},
+      {"piece": "p7", "rotation": 270},
+      {"piece": "p0", "rotation": 90}
+    ],
+    [
+      {"piece": "p9", "rotation": 90},
+      {"piece": "p6", "rotation": 180},
+      {"piece": "p5", "rotation": 180},
+      {"piece": "p2", "rotation": 90}
+    ],
+    [
+      {"piece": "p11", "rotation": 90},
+      {"piece": "p4", "rotation": 270},
+      {"piece": "p10", "rotation": 0},
+      {"piece": "p8", "rotation": 270}
+    ]
+  ]
+}
+

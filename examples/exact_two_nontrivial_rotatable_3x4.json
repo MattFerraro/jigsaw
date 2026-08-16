@@ -1,0 +1,56 @@
+{
+  "rows": 3,
+  "columns": 4,
+  "allowed_rotations": [0, 90, 180, 270],
+  "symmetries": ["identity", "rotate_180"],
+  "pieces": [
+    {
+      "id": "p0",
+      "sides": {"N": "flat", "E": "c0+", "S": "c0-", "W": "flat"}
+    },
+    {
+      "id": "p1",
+      "sides": {"N": "flat", "E": "c0+", "S": "c0-", "W": "c0-"}
+    },
+    {
+      "id": "p2",
+      "sides": {"N": "flat", "E": "c0-", "S": "c0+", "W": "c0-"}
+    },
+    {
+      "id": "p3",
+      "sides": {"N": "flat", "E": "flat", "S": "c0+", "W": "c0+"}
+    },
+    {
+      "id": "p4",
+      "sides": {"N": "c0+", "E": "c0+", "S": "c0+", "W": "flat"}
+    },
+    {
+      "id": "p5",
+      "sides": {"N": "c0+", "E": "c0-", "S": "c1+", "W": "c0-"}
+    },
+    {
+      "id": "p6",
+      "sides": {"N": "c0-", "E": "c1+", "S": "c0+", "W": "c0+"}
+    },
+    {
+      "id": "p7",
+      "sides": {"N": "c0-", "E": "flat", "S": "c0+", "W": "c1-"}
+    },
+    {
+      "id": "p8",
+      "sides": {"N": "c0-", "E": "c0+", "S": "flat", "W": "flat"}
+    },
+    {
+      "id": "p9",
+      "sides": {"N": "c1-", "E": "c0+", "S": "flat", "W": "c0-"}
+    },
+    {
+      "id": "p10",
+      "sides": {"N": "c0-", "E": "c0+", "S": "flat", "W": "c0-"}
+    },
+    {
+      "id": "p11",
+      "sides": {"N": "c0-", "E": "flat", "S": "flat", "W": "c0-"}
+    }
+  ]
+}

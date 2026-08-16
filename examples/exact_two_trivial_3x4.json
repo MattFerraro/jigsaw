@@ -1,0 +1,57 @@
+{
+  "rows": 3,
+  "columns": 4,
+  "allowed_rotations": [0],
+  "symmetries": ["identity"],
+  "pieces": [
+    {
+      "id": "p00",
+      "sides": {"N": "flat", "E": "h0_0+", "S": "v0_0+", "W": "flat"}
+    },
+    {
+      "id": "p01",
+      "sides": {"N": "flat", "E": "h0_1+", "S": "i_n+", "W": "h0_0-"}
+    },
+    {
+      "id": "p02",
+      "sides": {"N": "flat", "E": "h0_2+", "S": "i_n+", "W": "h0_1-"}
+    },
+    {
+      "id": "p03",
+      "sides": {"N": "flat", "E": "flat", "S": "v0_3+", "W": "h0_2-"}
+    },
+    {
+      "id": "p10",
+      "sides": {"N": "v0_0-", "E": "i_h+", "S": "v1_0+", "W": "flat"}
+    },
+    {
+      "id": "p11",
+      "sides": {"N": "i_n-", "E": "i_h+", "S": "i_s+", "W": "i_h-"}
+    },
+    {
+      "id": "p12",
+      "sides": {"N": "i_n-", "E": "i_h+", "S": "i_s+", "W": "i_h-"}
+    },
+    {
+      "id": "p13",
+      "sides": {"N": "v0_3-", "E": "flat", "S": "v1_3+", "W": "i_h-"}
+    },
+    {
+      "id": "p20",
+      "sides": {"N": "v1_0-", "E": "h2_0+", "S": "flat", "W": "flat"}
+    },
+    {
+      "id": "p21",
+      "sides": {"N": "i_s-", "E": "h2_1+", "S": "flat", "W": "h2_0-"}
+    },
+    {
+      "id": "p22",
+      "sides": {"N": "i_s-", "E": "h2_2+", "S": "flat", "W": "h2_1-"}
+    },
+    {
+      "id": "p23",
+      "sides": {"N": "v1_3-", "E": "flat", "S": "flat", "W": "h2_2-"}
+    }
+  ]
+}
+

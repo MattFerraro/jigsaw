@@ -1,0 +1,25 @@
+{
+  "rows": 2,
+  "columns": 2,
+  "allowed_rotations": [0, 90, 180, 270],
+  "symmetries": ["identity", "rotate_90", "rotate_180", "rotate_270"],
+  "pieces": [
+    {
+      "id": "nw",
+      "sides": {"N": "flat", "E": "top+", "S": "left+", "W": "flat"}
+    },
+    {
+      "id": "ne",
+      "sides": {"N": "flat", "E": "flat", "S": "right+", "W": "top-"}
+    },
+    {
+      "id": "sw",
+      "sides": {"N": "left-", "E": "bottom+", "S": "flat", "W": "flat"}
+    },
+    {
+      "id": "se",
+      "sides": {"N": "right-", "E": "flat", "S": "flat", "W": "bottom-"}
+    }
+  ]
+}
+

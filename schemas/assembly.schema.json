@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/dual-jigsaw/assembly.schema.json",
+  "title": "Dual Jigsaw Assembly",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rows", "columns", "cells"],
+  "properties": {
+    "rows": {"type": "integer", "minimum": 2},
+    "columns": {"type": "integer", "minimum": 2},
+    "cells": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "items": {"$ref": "#/$defs/placement"}
+      }
+    }
+  },
+  "$defs": {
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["piece"],
+      "properties": {
+        "piece": {"type": "string", "minLength": 1},
+        "rotation": {"enum": [0, 90, 180, 270], "default": 0}
+      }
+    }
+  }
+}
+

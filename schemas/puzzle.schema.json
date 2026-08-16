@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/dual-jigsaw/puzzle.schema.json",
+  "title": "Dual Jigsaw Puzzle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rows", "columns", "pieces"],
+  "properties": {
+    "rows": {"type": "integer", "minimum": 2},
+    "columns": {"type": "integer", "minimum": 2},
+    "allowed_rotations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": [0, 90, 180, 270]},
+      "default": [0, 90, 180, 270]
+    },
+    "symmetries": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "contains": {"const": "identity"},
+      "items": {
+        "enum": ["identity", "rotate_90", "rotate_180", "rotate_270"]
+      },
+      "default": ["identity"]
+    },
+    "pieces": {
+      "type": "array",
+      "minItems": 4,
+      "items": {"$ref": "#/$defs/piece"}
+    }
+  },
+  "$defs": {
+    "connector": {
+      "type": "string",
+      "pattern": "^(flat|(?!flat[+-]$)[^\\s+-][^\\s]*[+-])$"
+    },
+    "piece": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sides"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "sides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["N", "E", "S", "W"],
+          "properties": {
+            "N": {"$ref": "#/$defs/connector"},
+            "E": {"$ref": "#/$defs/connector"},
+            "S": {"$ref": "#/$defs/connector"},
+            "W": {"$ref": "#/$defs/connector"}
+          }
+        }
+      }
+    }
+  }
+}
