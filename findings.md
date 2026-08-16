@@ -240,9 +240,11 @@ A subsequent construction acts on all 1,000 pieces through a single permutation
 of the 25 row coordinates and 40 column coordinates. The four outer coordinate
 indices remain fixed to preserve the true boundary classes. A purely separable
 version was rejected immediately: the exact solver found a legal three-column
-cycle applied uniformly to all rows. Seventeen counterexample-guided quarter-turn
-sites were then added in the interior. These sites mix physical horizontal and
-vertical ports and prevent the row and column choices from switching independently.
+cycle applied uniformly to all rows. A monotone counterexample-guided search then
+rejected 86 explicit additional assemblies. At every revision it selected a new
+interior quarter-turn site that minimized the largest resulting forced port
+component. The 86 retained sites mix physical horizontal and vertical ports and
+prevent the row and column choices from switching independently.
 
 The resulting reproducible candidate is stored parametrically in
 `examples/monolithic_25x40_candidate_parameters.json`. It is explicitly marked
@@ -250,19 +252,32 @@ The resulting reproducible candidate is stored parametrically in
 
 | Metric | Measured | Required | Result |
 |---|---:|---:|---|
-| Piece displacement (D_P) | 0.996 | (ge0.80) | pass |
-| Adjacency distance (D_E) | 0.9829 | (ge0.70) | pass |
-| Shared adjacencies | 65 of 1,935 | — | — |
-| Largest preserved piece component (L/N) | 0.004 | (le0.25) | pass |
-| Average Manhattan displacement | 20.59 cells | — | — |
-| Unique connector profiles | 161 | unconstrained | retained |
-| Largest forced port component | 398 ports | — | — |
+| Piece displacement \(D_P\) | 0.996 | \(\ge0.80\) | pass |
+| Adjacency distance \(D_E\) | 0.9498 | \(\ge0.70\) | pass |
+| Shared adjacencies | 185 of 1,935 | — | — |
+| Largest preserved piece component \(L/N\) | 0.006 | \(\le0.25\) | pass |
+| Average Manhattan displacement | 17.43 cells | — | — |
+| Unique connector profiles | 257 | unconstrained | retained |
+| Largest forced port component | 134 ports | — | — |
 
 Four independent one-minute searches with randomized branch orders found no
 third solution. Next, the search was partitioned by the four possible pieces in
-the northwest corner. Every disjoint corner branch survived a separate two-minute
-run; the strongest run explored 11,620,352 nodes. Since none of the four branches
-was exhausted, the exactness status remains `unknown`.
+the northwest corner. Every disjoint corner branch survived a separate 90-second
+run; the strongest run explored 9,170,944 nodes. Since none of the four branches
+was exhausted, the exactness status remains `unknown`. This candidate supersedes
+the earlier 17-site/398-port version.
+
+Row-major traversal proved much faster than dynamic MRV on this coordinate
+construction. Four additional two-minute row-major searches found no third
+assembly; the strongest traversed 49,641,472 nodes.
+
+The checkpointed certifier then split the candidate into 85 disjoint depth-three
+MRV branches and searched each branch using the faster row-major traversal. The
+complete pass visited 140,398,592 nodes in 425 aggregate CPU-seconds without
+finding an additional assembly. All 85 branches timed out rather than proving
+infeasible, so this large negative search is strong falsification evidence but
+still not a certificate. The hash-bound branch manifest is retained as
+`examples/monolithic_25x40_partition_report.json` and can be resumed safely.
 
 ### Conclusion
 

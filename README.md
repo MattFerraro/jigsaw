@@ -41,7 +41,7 @@ dual-jigsaw analyze examples/exact_two_trivial_3x4.json --json
 dual-jigsaw analyze PUZZLE [--max-orbits 3 | --all] [--json]
 dual-jigsaw validate PUZZLE ASSEMBLY [--json]
 dual-jigsaw metrics PUZZLE ASSEMBLY_A ASSEMBLY_B [--alpha .8 --delta .7 --gamma .25] [--json]
-dual-jigsaw certify PUZZLE ASSEMBLY_A ASSEMBLY_B [--backend cp-sat|indexed] [--timeout SECONDS --workers N] [--json]
+dual-jigsaw certify PUZZLE ASSEMBLY_A ASSEMBLY_B [--backend cp-sat|indexed] [--selection-strategy mrv|row_major|max_constraints] [--timeout SECONDS --workers N] [--json]
 ```
 
 `analyze` defaults to stopping after a third solution orbit: exhausting the search with two orbits certifies “exactly two,” while finding a third is enough to reject the candidate. Use `--all` for complete enumeration.
@@ -54,6 +54,20 @@ two solution orbits in the encoded combinatorial model.
 Select `--backend indexed` for the dependency-free connector-indexed search. It
 is particularly effective when synthesis has assigned many selective profiles;
 its timeout status is `unknown`, never a proof.
+
+For the monolithic 1,000-piece research candidate, the checkpointed parallel
+certifier can generate exact MRV or all-corner partitions and run the indexed
+backend with row-major traversal:
+
+```console
+PYTHONPATH=src python3 scripts/certify_monolithic_candidate.py \
+  examples/monolithic_25x40_candidate_parameters.json \
+  --depth 3 --timeout 5 --workers 4 --selection-strategy row_major \
+  --output examples/monolithic_25x40_partition_report.json
+```
+
+Use `--resume` to retain any branches already proved infeasible in a matching
+hash-checked checkpoint while rerunning unresolved branches.
 
 ## Featured 10x10 result
 

@@ -32,6 +32,19 @@ class IndexedSolverTests(unittest.TestCase):
         self.assertEqual("feasible", result.status)
         self.assertIsNotNone(result.additional_solution)
 
+    def test_frontier_partition_exactly_covers_next_search_choice(self) -> None:
+        puzzle = load_puzzle(
+            ROOT / "examples" / "exact_two_nontrivial_rotatable_3x4.json"
+        )
+        analyzer = IndexedExactAnalyzer(puzzle)
+        slot, placements = analyzer.partition_frontier()
+        self.assertEqual(0, slot)
+        self.assertEqual(4, len(placements))
+        self.assertEqual(
+            {piece.id for piece in puzzle.pieces if piece.boundary_class == "corner"},
+            {placement.piece for placement in placements},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

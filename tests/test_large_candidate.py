@@ -36,11 +36,11 @@ class LargeCandidateTests(unittest.TestCase):
         )
         synthesis = synthesize_maximal_profiles(first, second)
         report = compare_assemblies(synthesis.puzzle, first, second)
-        self.assertEqual(161, synthesis.profile_count)
-        self.assertEqual(398, synthesis.largest_component)
+        self.assertEqual(257, synthesis.profile_count)
+        self.assertEqual(134, synthesis.largest_component)
         self.assertTrue(report.passes)
         self.assertAlmostEqual(0.996, report.piece_displacement)
-        self.assertAlmostEqual(0.9829172141918529, report.adjacency_distance)
+        self.assertAlmostEqual(0.9497964721845319, report.adjacency_distance)
 
     def test_structured_chunk_target_is_class_correct_and_nontrivial(self) -> None:
         first = identity_assembly(7, 10)

@@ -81,6 +81,12 @@ def _build_parser() -> argparse.ArgumentParser:
     certify.add_argument("--timeout", type=float, default=None)
     certify.add_argument("--workers", type=int, default=1)
     certify.add_argument("--seed", type=int, default=0)
+    certify.add_argument(
+        "--selection-strategy",
+        choices=("mrv", "row_major", "max_constraints"),
+        default="mrv",
+        help="indexed-backend cell selection strategy",
+    )
     certify.add_argument("--json", action="store_true", dest="as_json")
     return parser
 
@@ -134,6 +140,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     puzzle,
                     timeout_seconds=args.timeout,
                     random_seed=args.seed,
+                    selection_strategy=args.selection_strategy,
                 ).find_additional_solution((first, second))
                 statistics = {"search_nodes": result.search_nodes}
             else:

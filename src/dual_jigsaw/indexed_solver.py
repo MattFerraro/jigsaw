@@ -38,12 +38,19 @@ class IndexedExactAnalyzer:
         *,
         timeout_seconds: float | None = None,
         random_seed: int = 0,
+        selection_strategy: str = "mrv",
     ):
         if timeout_seconds is not None and timeout_seconds <= 0:
             raise ValueError("timeout_seconds must be positive or None")
+        if selection_strategy not in ("mrv", "row_major", "max_constraints"):
+            raise ValueError(
+                "selection_strategy must be 'mrv', 'row_major', or "
+                "'max_constraints'"
+            )
         self.puzzle = puzzle
         self.timeout_seconds = timeout_seconds
         self._rng = random.Random(random_seed) if random_seed else None
+        self.selection_strategy = selection_strategy
         self._piece_index = {
             piece.id: index for index, piece in enumerate(puzzle.pieces)
         }
@@ -125,6 +132,14 @@ class IndexedExactAnalyzer:
             for placement in assembly.cells
         )
 
+    def _placement_code(self, placement: Placement) -> int:
+        try:
+            return 4 * self._piece_index[placement.piece] + ROTATIONS.index(
+                placement.rotation
+            )
+        except (KeyError, ValueError) as error:
+            raise ValueError(f"unknown or disallowed placement {placement}") from error
+
     def _decode(self, codes: tuple[int, ...]) -> Assembly:
         return Assembly(
             self.puzzle.rows,
@@ -136,6 +151,101 @@ class IndexedExactAnalyzer:
                 )
                 for code in codes
             ),
+        )
+
+    def partition_frontier(
+        self, fixed_placements: dict[int, Placement] | None = None
+    ) -> tuple[int, tuple[Placement, ...]]:
+        """Return an exact MRV split whose children cover the partial branch.
+
+        The returned cell is unassigned and adjacent to the connected fixed
+        region (or cell zero when the region is empty). Each returned placement
+        defines one disjoint child. An empty placement tuple proves that the
+        partial assignment is already inconsistent.
+        """
+
+        cell_count = self.puzzle.rows * self.puzzle.columns
+        assignments = [-1] * cell_count
+        used = [False] * len(self.puzzle.pieces)
+        frontier: set[int] = set()
+        for slot, placement in (fixed_placements or {}).items():
+            if not 0 <= slot < cell_count:
+                raise ValueError(f"fixed placement slot {slot} is outside the board")
+            code = self._placement_code(placement)
+            if code not in self._codes or self._boundary_mask[code] != self._cell_masks[slot]:
+                raise ValueError(
+                    f"fixed placement {placement} does not fit slot {slot}"
+                )
+            piece_index = self._piece_for_code[code]
+            if used[piece_index]:
+                raise ValueError(f"fixed piece {placement.piece!r} is duplicated")
+            assignments[slot] = code
+            used[piece_index] = True
+
+        for slot, code in enumerate(assignments):
+            if code < 0:
+                continue
+            values = self._connectors[code]
+            assert values is not None
+            for direction_index, other_slot in self._neighbors[slot]:
+                other_code = assignments[other_slot]
+                if other_code < 0:
+                    frontier.add(other_slot)
+                    continue
+                other_values = self._connectors[other_code]
+                assert other_values is not None
+                if values[direction_index] != -other_values[(direction_index + 2) % 4]:
+                    return slot, ()
+        if not frontier:
+            if all(code >= 0 for code in assignments):
+                return -1, ()
+            frontier.add(0)
+
+        def viable_codes(slot: int) -> list[int]:
+            requirements = []
+            for direction_index, other_slot in self._neighbors[slot]:
+                other_code = assignments[other_slot]
+                if other_code < 0:
+                    continue
+                other_values = self._connectors[other_code]
+                assert other_values is not None
+                requirements.append(
+                    (direction_index, -other_values[(direction_index + 2) % 4])
+                )
+            buckets = [self._by_boundary[self._cell_masks[slot]]]
+            connector_buckets = [
+                self._by_connector.get(requirement, []) for requirement in requirements
+            ]
+            if any(not bucket for bucket in connector_buckets):
+                return []
+            buckets.extend(connector_buckets)
+            source = min(buckets, key=len)
+            result = []
+            for code in source:
+                if self._boundary_mask[code] != self._cell_masks[slot]:
+                    continue
+                if used[self._piece_for_code[code]]:
+                    continue
+                values = self._connectors[code]
+                assert values is not None
+                if any(values[direction] != value for direction, value in requirements):
+                    continue
+                result.append(code)
+            return result
+
+        best_slot = -1
+        best_codes: list[int] | None = None
+        for slot in sorted(frontier):
+            codes = viable_codes(slot)
+            if not codes:
+                return slot, ()
+            if best_codes is None or len(codes) < len(best_codes):
+                best_slot = slot
+                best_codes = codes
+        assert best_codes is not None
+        return best_slot, tuple(
+            Placement(self.puzzle.pieces[code // 4].id, ROTATIONS[code % 4])
+            for code in sorted(best_codes)
         )
 
     def find_additional_solution(
@@ -166,9 +276,7 @@ class IndexedExactAnalyzer:
         for slot, placement in (fixed_placements or {}).items():
             if not 0 <= slot < cell_count:
                 raise ValueError(f"fixed placement slot {slot} is outside the board")
-            code = self._assembly_codes(
-                Assembly(1, 1, (placement,))
-            )[0]
+            code = self._placement_code(placement)
             if code not in self._codes or self._boundary_mask[code] != self._cell_masks[slot]:
                 raise ValueError(
                     f"fixed placement {placement} does not fit slot {slot}"
@@ -251,16 +359,32 @@ class IndexedExactAnalyzer:
                 frontier = frozenset((0,))
             best_slot = -1
             best_candidates: list[int] | None = None
-            for slot in frontier:
-                bound = None if best_candidates is None else len(best_candidates)
-                viable = candidates(slot, bound)
-                if not viable:
+            if self.selection_strategy == "row_major":
+                best_slot = min(frontier)
+                best_candidates = candidates(best_slot)
+                if not best_candidates:
                     return
-                if best_candidates is None or len(viable) < len(best_candidates):
-                    best_slot = slot
-                    best_candidates = viable
-                    if len(viable) == 1:
-                        break
+            else:
+                best_key = None
+                for slot in frontier:
+                    viable = candidates(slot)
+                    if not viable:
+                        return
+                    assigned_neighbors = sum(
+                        assignments[other_slot] >= 0
+                        for _, other_slot in self._neighbors[slot]
+                    )
+                    key = (
+                        (-assigned_neighbors, len(viable), slot)
+                        if self.selection_strategy == "max_constraints"
+                        else (len(viable), -assigned_neighbors, slot)
+                    )
+                    if best_key is None or key < best_key:
+                        best_key = key
+                        best_slot = slot
+                        best_candidates = viable
+                        if len(viable) == 1:
+                            break
 
             assert best_candidates is not None
             next_frontier_base = set(frontier)
