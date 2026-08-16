@@ -98,6 +98,27 @@ class SerializationAndCliTests(unittest.TestCase):
         self.assertEqual("exactly_two", data["classification"])
         self.assertTrue(data["certifies_exactly_two"])
 
+    def test_cli_indexed_certification(self) -> None:
+        stem = ROOT / "examples" / "exact_two_nontrivial_rotatable_3x4"
+        output = io.StringIO()
+        with redirect_stdout(output):
+            exit_code = main(
+                [
+                    "certify",
+                    str(stem.with_suffix(".json")),
+                    f"{stem}_a.json",
+                    f"{stem}_b.json",
+                    "--backend",
+                    "indexed",
+                    "--json",
+                ]
+            )
+        self.assertEqual(0, exit_code)
+        data = json.loads(output.getvalue())
+        self.assertEqual("indexed", data["backend"])
+        self.assertTrue(data["certifies_exactly_two"])
+        self.assertIn("search_nodes", data)
+
 
 if __name__ == "__main__":
     unittest.main()

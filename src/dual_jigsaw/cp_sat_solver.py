@@ -286,4 +286,3 @@ class CpSatExactAnalyzer:
                     total_branches,
                     total_conflicts,
                 )
-

@@ -70,11 +70,14 @@ def _build_parser() -> argparse.ArgumentParser:
     metrics.add_argument("--json", action="store_true", dest="as_json")
 
     certify = subparsers.add_parser(
-        "certify", help="exclude two intended solution orbits with CP-SAT"
+        "certify", help="exclude two intended solution orbits with an exact backend"
     )
     certify.add_argument("puzzle")
     certify.add_argument("assembly_a")
     certify.add_argument("assembly_b")
+    certify.add_argument(
+        "--backend", choices=("cp-sat", "indexed"), default="cp-sat"
+    )
     certify.add_argument("--timeout", type=float, default=None)
     certify.add_argument("--workers", type=int, default=1)
     certify.add_argument("--seed", type=int, default=0)
@@ -118,26 +121,40 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0 if not errors else 1
 
         if args.command == "certify":
-            from .cp_sat_solver import CpSatExactAnalyzer
-
             first = load_assembly(args.assembly_a)
             second = load_assembly(args.assembly_b)
             puzzle.validate_assembly(first)
             puzzle.validate_assembly(second)
             if puzzle.canonicalize(first) == puzzle.canonicalize(second):
                 raise ValidationError("the two intended assemblies are symmetry-equivalent")
-            result = CpSatExactAnalyzer(
-                puzzle,
-                timeout_seconds=args.timeout,
-                workers=args.workers,
-                random_seed=args.seed,
-            ).find_additional_solution((first, second))
+            if args.backend == "indexed":
+                from .indexed_solver import IndexedExactAnalyzer
+
+                result = IndexedExactAnalyzer(
+                    puzzle,
+                    timeout_seconds=args.timeout,
+                    random_seed=args.seed,
+                ).find_additional_solution((first, second))
+                statistics = {"search_nodes": result.search_nodes}
+            else:
+                from .cp_sat_solver import CpSatExactAnalyzer
+
+                result = CpSatExactAnalyzer(
+                    puzzle,
+                    timeout_seconds=args.timeout,
+                    workers=args.workers,
+                    random_seed=args.seed,
+                ).find_additional_solution((first, second))
+                statistics = {
+                    "branches": result.branches,
+                    "conflicts": result.conflicts,
+                }
             data = {
+                "backend": args.backend,
                 "status": result.status,
                 "certifies_exactly_two": result.proves_no_additional_solution,
                 "elapsed_seconds": result.elapsed_seconds,
-                "branches": result.branches,
-                "conflicts": result.conflicts,
+                **statistics,
                 "additional_solution": (
                     None
                     if result.additional_solution is None

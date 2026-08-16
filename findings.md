@@ -168,3 +168,107 @@ This is an exact combinatorial certificate within the implemented complementary-
 - **Exactly excluded by CP-SAT after blocking the intended orbits:** every additional solution of the saved \(10\times10\) candidate.
 - **Not yet a physical claim:** symbolic profiles still require geometric realization and tolerance verification.
 - **Next engineering question:** construct 39 robustly distinguishable complementary edge curves and generate vector outlines for the 100 physical pieces.
+
+## Finding 6: generation scales to 1,000 pieces; exact-two certification remains open
+
+The first 1,000-piece experiment used a conventional (25\times40) rectangle:
+four corners, 122 other boundary pieces, 874 interior pieces, 1,935 internal
+adjacencies, and 3,870 non-flat physical ports. Several implementation changes
+were made before attempting exact analysis:
+
+- `Puzzle` now caches its piece-id index instead of rebuilding it on every
+  connector lookup;
+- assembly duplicate detection is linear-time rather than quadratic;
+- a structured generator deranges short horizontal interior chunks while
+  independently deranging corners and other boundary pieces;
+- a union-find scorer evaluates forced port-component structure without fully
+  materializing a puzzle at every hill-climbing step; and
+- a connector-indexed exact solver searches only placements carrying a demanded
+  complementary profile on the connected assembly frontier.
+
+The indexed solver is independently regression-tested on both sides of the
+decision problem. It re-certifies the saved 100-piece exact-two puzzle in about
+0.013 seconds on the development machine, and it finds an additional assembly
+for a known multi-solution control puzzle.
+
+### Initial structured 25x40 candidate
+
+The deterministic short-chunk construction (chunk width four, seed `20260816`)
+was generated, synthesized, and scored in well under a tenth of a second. It had:
+
+| Metric | Measured | Required | Result |
+|---|---:|---:|---|
+| Piece displacement (D_P) | 0.998 | (ge0.80) | pass |
+| Orientation-aware displacement | 0.998 | — | — |
+| Adjacency distance (D_E) | 0.7936 | (ge0.70) | pass |
+| Shared adjacencies | 662 of 1,935 | — | — |
+| Largest preserved piece component (L/N) | 0.008 | (le0.25) | pass |
+| Average Manhattan displacement | 21.914 cells | — | — |
+| Unique connector profiles | 660 | unconstrained | retained |
+
+Its weakness was structural: despite the 660 profiles, one forced profile
+component contained 2,234 ports. CP-SAT spent a one-minute budget in model
+processing without branching, and the indexed solver explored 65,536 nodes in
+120 seconds without finding a third solution or exhausting the search. This is
+an **unknown**, not evidence of exactness.
+
+### Component-capped 25x40 candidate
+
+A second search mixed whole-chunk, individual-interior, and boundary-class swaps
+while prioritizing the reduction of large port components. The saved deterministic
+run produced 667 profiles, a largest port component of 184, (D_P=0.997),
+(D_E=0.8044), 633 shared adjacencies, and a largest preserved piece component of
+8/1,000. The indexed solver then found an explicit third valid assembly in about
+0.17 seconds after 2,308 search nodes. This candidate is conclusively rejected.
+
+### Attempted compositional scaling
+
+Copies of the certified 10x10 and 3x4 mechanisms were also considered as
+macro-blocks. A direct rectangular tiling is not valid in the current physical
+boundary model: a side that was flat on the boundary of a small witness becomes
+an internal connector at a macro-block seam, and the second assembly may rely on
+the other former flat side after rotation. The target-boundary validator correctly
+rejected these constructions before solver time was spent.
+
+This compositional direction is abandoned. A final 1,000-piece construction
+must be intrinsically global, not a collection of smaller dual puzzles embedded
+or weakly synchronized inside a larger rectangle.
+
+### Monolithic coordinate-coupled 25x40 candidate
+
+A subsequent construction acts on all 1,000 pieces through a single permutation
+of the 25 row coordinates and 40 column coordinates. The four outer coordinate
+indices remain fixed to preserve the true boundary classes. A purely separable
+version was rejected immediately: the exact solver found a legal three-column
+cycle applied uniformly to all rows. Seventeen counterexample-guided quarter-turn
+sites were then added in the interior. These sites mix physical horizontal and
+vertical ports and prevent the row and column choices from switching independently.
+
+The resulting reproducible candidate is stored parametrically in
+`examples/monolithic_25x40_candidate_parameters.json`. It is explicitly marked
+`uncertified_candidate`; it is not presented as an exact-two result.
+
+| Metric | Measured | Required | Result |
+|---|---:|---:|---|
+| Piece displacement (D_P) | 0.996 | (ge0.80) | pass |
+| Adjacency distance (D_E) | 0.9829 | (ge0.70) | pass |
+| Shared adjacencies | 65 of 1,935 | — | — |
+| Largest preserved piece component (L/N) | 0.004 | (le0.25) | pass |
+| Average Manhattan displacement | 20.59 cells | — | — |
+| Unique connector profiles | 161 | unconstrained | retained |
+| Largest forced port component | 398 ports | — | — |
+
+Four independent one-minute searches with randomized branch orders found no
+third solution. Next, the search was partitioned by the four possible pieces in
+the northwest corner. Every disjoint corner branch survived a separate two-minute
+run; the strongest run explored 11,620,352 nodes. Since none of the four branches
+was exhausted, the exactness status remains `unknown`.
+
+### Conclusion
+
+The data model, synthesis, metrics, and specialized search machinery all handle
+1,000 pieces. What has **not** been established is an exact-two 1,000-piece
+puzzle. The most promising current direction is the monolithic coordinate-coupled
+candidate, coupled with finer proof partitioning and counterexample-guided target
+revision. Candidate search must continue to include fast third-solution rejection
+in its optimization loop rather than optimizing profile statistics alone.

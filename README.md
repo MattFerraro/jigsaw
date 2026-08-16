@@ -41,7 +41,7 @@ dual-jigsaw analyze examples/exact_two_trivial_3x4.json --json
 dual-jigsaw analyze PUZZLE [--max-orbits 3 | --all] [--json]
 dual-jigsaw validate PUZZLE ASSEMBLY [--json]
 dual-jigsaw metrics PUZZLE ASSEMBLY_A ASSEMBLY_B [--alpha .8 --delta .7 --gamma .25] [--json]
-dual-jigsaw certify PUZZLE ASSEMBLY_A ASSEMBLY_B [--timeout SECONDS --workers N] [--json]
+dual-jigsaw certify PUZZLE ASSEMBLY_A ASSEMBLY_B [--backend cp-sat|indexed] [--timeout SECONDS --workers N] [--json]
 ```
 
 `analyze` defaults to stopping after a third solution orbit: exhausting the search with two orbits certifies “exactly two,” while finding a third is enough to reject the candidate. Use `--all` for complete enumeration.
@@ -50,6 +50,10 @@ dual-jigsaw certify PUZZLE ASSEMBLY_A ASSEMBLY_B [--timeout SECONDS --workers N]
 assemblies, blocks their complete declared symmetry orbits, and asks directly
 whether any additional assembly exists. An `infeasible` result certifies exactly
 two solution orbits in the encoded combinatorial model.
+
+Select `--backend indexed` for the dependency-free connector-indexed search. It
+is particularly effective when synthesis has assigned many selective profiles;
+its timeout status is `unknown`, never a proof.
 
 ## Featured 10x10 result
 
@@ -142,4 +146,18 @@ one solution orbit.
 
 ## Current scope
 
-This release now covers the combinatorial pipeline through large-instance certification: formal models, free individual rotation, maximal-profile synthesis from prescribed assemblies, heuristic large-target generation, the reference backtracker, and Z3 and CP-SAT exact-analysis backends. It does not yet generate physical connector geometry, model fabrication tolerances, or optimize artwork. The next implementation stage is geometric realization of the 39 symbolic profiles in the certified 100-piece construction.
+This release covers the combinatorial pipeline through large-instance
+certification: formal models, free individual rotation, maximal-profile
+synthesis from prescribed assemblies, heuristic large-target generation, the
+reference backtracker, and Z3, CP-SAT, and connector-indexed exact-analysis
+backends. The indexed backend propagates exact complementary-profile demands
+over a connected frontier and is the preferred diagnostic for highly selective
+large instances.
+
+The first 1,000-piece experiments are documented in `findings.md`. They establish
+that candidate generation and metric evaluation scale easily, but they do not
+yet establish an exact-two 1,000-piece construction. The strongest current
+candidate is one monolithic 25x40 coordinate-coupled system—not a composition of
+smaller puzzles—and remains explicitly uncertified after bounded partitioned
+search. The project also does not yet generate physical connector geometry,
+model fabrication tolerances, or optimize artwork.

@@ -1,0 +1,49 @@
+{
+  "status": "uncertified_candidate",
+  "rows": 25,
+  "columns": 40,
+  "construction": "coordinate_permutation_with_cross_direction_couplings",
+  "row_permutation": [0, 15, 5, 7, 19, 16, 22, 6, 2, 14, 17, 8, 1, 10, 11, 18, 4, 13, 3, 23, 21, 12, 20, 9, 24],
+  "column_permutation": [0, 20, 25, 30, 3, 37, 24, 22, 17, 32, 29, 4, 35, 14, 2, 5, 23, 6, 38, 27, 34, 26, 8, 15, 33, 1, 13, 10, 19, 36, 9, 21, 12, 11, 16, 18, 7, 28, 31, 39],
+  "rotations_by_slot": {
+    "58": 270,
+    "118": 90,
+    "165": 90,
+    "167": 90,
+    "172": 270,
+    "191": 90,
+    "208": 90,
+    "512": 90,
+    "533": 90,
+    "705": 90,
+    "725": 270,
+    "754": 270,
+    "757": 90,
+    "801": 90,
+    "845": 90,
+    "871": 270,
+    "938": 90
+  },
+  "synthesis": {
+    "profile_count": 161,
+    "largest_port_component": 398
+  },
+  "metrics": {
+    "piece_displacement": 0.996,
+    "orientation_aware_displacement": 0.996,
+    "average_manhattan_displacement": 20.59,
+    "adjacency_distance": 0.9829172141918529,
+    "shared_adjacencies": 65,
+    "largest_preserved_component": 4,
+    "largest_preserved_component_fraction": 0.004,
+    "passes": true
+  },
+  "exactness": {
+    "status": "unknown",
+    "additional_solution_found": false,
+    "corner_partition_runs": 4,
+    "seconds_per_corner_partition": 120,
+    "maximum_nodes_in_one_partition": 11620352,
+    "note": "Bounded searches are falsification evidence only; they do not certify exactly two assemblies."
+  }
+}

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
 from enum import Enum
+from types import MappingProxyType
 from typing import Iterable, Mapping, Sequence
 
 
@@ -220,6 +222,9 @@ class Puzzle:
     pieces: tuple[Piece, ...]
     allowed_rotations: tuple[int, ...] = ROTATIONS
     symmetries: tuple[str, ...] = ("identity",)
+    _piece_by_id: Mapping[str, Piece] = field(
+        init=False, repr=False, compare=False, hash=False
+    )
 
     def __post_init__(self) -> None:
         if self.rows < 2 or self.columns < 2:
@@ -231,6 +236,11 @@ class Puzzle:
         piece_ids = [piece.id for piece in self.pieces]
         if len(set(piece_ids)) != len(piece_ids):
             raise ValidationError("piece ids must be unique")
+        object.__setattr__(
+            self,
+            "_piece_by_id",
+            MappingProxyType(dict(zip(piece_ids, self.pieces))),
+        )
         expected_classes = {
             "corner": 4,
             "boundary": 2 * self.rows + 2 * self.columns - 8,
@@ -277,8 +287,8 @@ class Puzzle:
                     )
 
     @property
-    def piece_by_id(self) -> dict[str, Piece]:
-        return {piece.id: piece for piece in self.pieces}
+    def piece_by_id(self) -> Mapping[str, Piece]:
+        return self._piece_by_id
 
     @property
     def internal_adjacency_count(self) -> int:
@@ -357,7 +367,9 @@ class Puzzle:
             errors.append(f"unknown pieces: {sorted(unknown_ids)}")
         if missing_ids:
             errors.append(f"missing pieces: {sorted(missing_ids)}")
-        duplicates = sorted({piece_id for piece_id in placed_ids if placed_ids.count(piece_id) > 1})
+        duplicates = sorted(
+            piece_id for piece_id, count in Counter(placed_ids).items() if count > 1
+        )
         if duplicates:
             errors.append(f"duplicate pieces: {duplicates}")
         if errors:
