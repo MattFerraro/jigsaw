@@ -1,1 +1,2 @@
 wood/*.jpg filter=lfs diff=lfs merge=lfs -text
+art/*.jpg filter=lfs diff=lfs merge=lfs -text
