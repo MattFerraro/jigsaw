@@ -279,11 +279,161 @@ infeasible, so this large negative search is strong falsification evidence but
 still not a certificate. The hash-bound branch manifest is retained as
 `examples/monolithic_25x40_partition_report.json` and can be resumed safely.
 
+### Visual evaluation exposed a macrostructural degeneracy
+
+The color-index visualizations revealed a weakness that the original
+nontriviality metrics do not detect. The 25x40 target is induced by an independent
+permutation of row coordinates and column coordinates. Consequently, every
+configuration-A column remains a 25-piece set in configuration B, merely moved
+to a different column and reordered by the global row permutation. The analogous
+statement holds for rows. Most ordinary adjacencies are destroyed, so the
+candidate passes (D_P), (D_E), and (L/N), but its coordinate partitions are
+preserved perfectly.
+
+This behavior is unacceptable for the intended physical puzzle. In particular,
+an image or texture carried by configuration A would survive in B as conspicuous
+bands instead of being globally remixed. The coordinate-coupled candidate remains
+useful as a solver stress test, but it is demoted as a prospective final design.
+
+Future candidates must therefore measure and constrain macrostructure directly.
+For an A-column (C), define its maximum B-column retention as
+
+\[
+R_{\mathrm{col}}(C)=
+\max_j \frac{|\{p\in C:\operatorname{col}_B(p)=j\}|}{|C|},
+\]
+
+with an analogous row statistic. The present candidate has maximum retention
+one in both directions. A usable candidate should have low maximum retention,
+low row/column partition mutual information, and no other large preserved
+coordinate blocks. These tests should be computed separately for interior and
+boundary populations because flat-edge constraints necessarily restrict the
+latter.
+
+## Next steps: use natural wood grain as image A and optimize image B
+
+The proposed physical artwork model is deliberately asymmetric. Begin with a
+single stained wood panel whose grain, arches, knots, tonal changes, and other
+natural features already form a complete configuration-A image. Scan the panel
+at high resolution before cutting it. Laser-cutting the puzzle in configuration
+A then preserves that natural image exactly, apart from kerf loss. No second
+printed layer or artificial superposition is required.
+
+Each prospective piece (p) inherits a fixed scanned source patch (S_p). The
+design variable for configuration B is a bijective assignment of pieces to
+board cells together with an allowed quarter-turn rotation. If (T) is a
+stylized target portrait or landscape, the artwork problem is
+
+\[
+\min_B D\!\left(\operatorname{Render}_B(\{S_p\}),T\right)
+\]
+
+subject to boundary-class preservation, legal rotations, nondegeneracy, and
+eventual realizability by a connector system admitting the prescribed A and B
+assemblies.
+
+For each source patch and rotation, the first implementation should extract a
+compact feature vector containing at least:
+
+- mean luminance and coarse luminance variation;
+- average color or stain tone;
+- dominant unoriented grain direction and its confidence;
+- coarse spatial brightness gradient;
+- texture scale and contrast; and
+- indicators for distinctive knots, arcs, or other high-contrast landmarks.
+
+The target image is divided into the same grid and described by compatible
+features. A unary assignment cost can then be written as
+
+\[
+C(p,q,r)=
+w_L D_L(p,q,r)+
+w_G D_G(p,q,r)+
+w_\theta D_\theta(p,q,r)+
+w_T D_T(p,q,r),
+\]
+
+where (q) is a B cell and (r) is a legal rotation. Grain is an unoriented
+line, so a suitable angular loss is
+
+\[
+D_\theta=1-\cos\!\left(2(\theta_{p,r}-\theta_q)\right).
+\]
+
+The unary problem is a class-constrained minimum-cost assignment and provides a
+fast initial arrangement. It should then be refined by swaps and rotations using
+the actual scanned patches. The primary rendered-image loss should be
+multiscale and intentionally favor broad recognizability over local fidelity:
+
+\[
+D_{\mathrm{image}}=
+\sum_{\sigma\in\Sigma}w_\sigma
+\left\|
+G_\sigma(\operatorname{Render}_B)-G_\sigma(T)
+\right\|^2,
+\]
+
+where (G_\sigma) is Gaussian blur at scale \(\sigma\). Large blur radii test
+whether a face, silhouette, or landscape composition reads from a distance;
+smaller radii preserve selected landmarks such as eyes, hair, major shadows, or
+horizon lines. Optional edge, silhouette, and perceptual losses may supplement
+this objective, but should not replace inspection of the real rendered mosaic.
+
+Because a permutation preserves the panel's global distribution of tone and
+color, the target must be adapted to the available material. The first targets
+should be posterized, low-detail images whose luminance histogram is matched to
+the scanned board. Intentional staining may broaden the available tonal
+vocabulary while keeping A recognizably natural. A central portrait is
+especially compatible with the model because the constrained boundary pieces
+can be assigned to an unimportant background region.
+
+The image objective does not replace combinatorial safeguards. Candidate B must
+also be penalized or rejected for retained rows, columns, bands, large source
+blocks, excessive shared adjacencies, or poor displacement. Connector synthesis
+and third-solution analysis should occur only after a candidate has passed both
+the visual and structural screens; otherwise expensive certification effort is
+being spent on an artistically unusable permutation.
+
+### Implementation milestones for the next phase
+
+1. **Generic artwork input.** Accept a registered high-resolution panel scan and
+   a target image; record physical dimensions, grid geometry, kerf allowance,
+   and the correspondence between scan pixels and configuration-A cells.
+2. **Rotatable patch descriptors.** Extract luminance, color, grain-direction,
+   gradient, texture, and landmark features for all four rotations of every
+   prospective piece.
+3. **Target preparation.** Add grayscale/posterization controls and histogram
+   matching so the requested image uses tones actually present in the wood.
+4. **Boundary-aware initial assignment.** Solve corners, non-corner boundary
+   pieces, and interior pieces as compatible bijective assignment problems.
+5. **Real-patch preview.** Render configuration B from the scanned source crops,
+   not synthetic colors, and export full-resolution and multiscale-blurred
+   comparisons with the target.
+6. **Joint visual refinement.** Improve the assignment through class-preserving
+   swaps and rotations, scoring broad image similarity, grain flow, important
+   landmarks, and optionally neighboring seam continuity.
+7. **Macrostructure rejection.** Enforce row/column retention, partition mutual
+   information, source-block dispersion, displacement, and adjacency thresholds
+   throughout visual optimization.
+8. **Connector-aware refinement.** Add profile-component and manufacturability
+   costs so a visually strong permutation can be realized without producing an
+   intractably ambiguous connector system.
+9. **Exact-analysis handoff.** Synthesize connector profiles for A and the best B,
+   rapidly reject discovered third solutions, and reserve long certification
+   runs for candidates that remain visually convincing.
+10. **Fabrication proof.** Generate registered cut geometry, compensate for laser
+    kerf and wood movement, cut a small material prototype, and compare the
+    photographed B assembly with its simulation before committing to 1,000
+    pieces.
+
 ### Conclusion
 
 The data model, synthesis, metrics, and specialized search machinery all handle
 1,000 pieces. What has **not** been established is an exact-two 1,000-piece
-puzzle. The most promising current direction is the monolithic coordinate-coupled
-candidate, coupled with finer proof partitioning and counterexample-guided target
-revision. Candidate search must continue to include fast third-solution rejection
-in its optimization loop rather than optimizing profile statistics alone.
+puzzle. The coordinate-coupled candidate supplied valuable search evidence but
+is visually degenerate and is not the preferred physical design. The next phase
+is the scan-driven wood-grain pipeline above: construct a genuinely nonseparable
+B permutation by optimizing a real panel into a coarse target image, screen it
+visually and structurally, and only then synthesize and analyze its connector
+system. Candidate search must continue to include fast third-solution rejection
+without allowing proof difficulty to substitute for artistic quality.

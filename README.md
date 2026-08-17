@@ -171,7 +171,16 @@ large instances.
 The first 1,000-piece experiments are documented in `findings.md`. They establish
 that candidate generation and metric evaluation scale easily, but they do not
 yet establish an exact-two 1,000-piece construction. The strongest current
-candidate is one monolithic 25x40 coordinate-coupled system—not a composition of
-smaller puzzles—and remains explicitly uncertified after bounded partitioned
-search. The project also does not yet generate physical connector geometry,
-model fabrication tolerances, or optimize artwork.
+search stress test is one monolithic 25x40 coordinate-coupled system—not a
+composition of smaller puzzles—and remains explicitly uncertified after bounded
+partitioned search. Visualization showed that it preserves complete row and
+column partitions, so it is not accepted as a final physical design.
+
+The next phase is a scan-driven artwork pipeline: treat a stained natural wood
+panel as the exact configuration-A image, then optimize a genuinely nonseparable
+configuration B so the same fixed wood patches approximate a low-detail portrait
+or landscape through tone, texture, and rotated grain direction. The detailed
+optimization model and staged implementation milestones are recorded under
+**Next steps: use natural wood grain as image A and optimize image B** in
+`findings.md`. The project does not yet generate physical connector geometry or
+model fabrication tolerances.
